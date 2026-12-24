@@ -97,10 +97,10 @@ const YL=['#ffd83d','#ffb02e','#fff3b0'];
 function start(){KEEP.clear();life=3;score=0;add(0);part={press:0,light:0,drum:0};heat=0;lay=0;run=0;bandOff();vol.fill(0);FX.u.dark=0;if(BX.k<.99){BX.go=now;hiss(T(),.7,300,7000,.35);slide(70,300,T(),.6,.25);FX.u.rays=2.5;FX.u.chroma=CALM?0:.08}M.on=false;M.stage=false;$('#ti').classList.remove('on');$('#re').classList.remove('on');$('#top').classList.add('on');guide(null);play(793,806,slotIn,.55);dive(.35,.5,.86)}
 let DV=null;function dive(x,y,d){if(!CALM)DV={x,y,t:now,d}}
 /* 1. 投入口：青より速い */
-const GP=.9,GO=.2;let sk=0;function slotIn(){back=slotIn;S='slot';sT=T()+.15;sk=-1;free=true;guide('黄色く光ったら 下へはじけ！')}
+const GP=.95,GO=.32;let sk=0;function slotIn(){back=slotIn;S='slot';sT=T()+.15;sk=-1;free=true;guide('黄色く光ったら 下へはじけ！')}
 const gate=()=>{const u=(((T()-LAT()-sT)%GP)+GP)%GP;return{open:u>GP-GO,u:cl((u-(GP-GO))/GO),r:u}};
 function slotStep(){const u=(now*8)%4;f=207+(u<2?u:4-u);const g=gate(),k=floor((T()-LAT()-sT)/GP)*2+(g.open?1:0);if(k!==sk){sk=k;if(g.open){bell(NOTE[5],T(),.12,.4);FX.u.edge=.5;FX.u.ec=[1,.75,.1]}else beep(140,0,.07,.12,'square')}}
-function slotGo(){const g=gate(),u=g.r-(GP-GO),x=fx(.5),y=fy(.52);if(!(g.open||u>-.05||g.r<.05)){slip('はじかれた！',x,y);return}const p=u>0&&u<.14;guide(null);add(p?700:400);part.press+=p?700:400;sp('slot',0,1);play(210,225,()=>{sp('scan',0,.8);flash=.4;fcol='#ffc933';play(510,541,()=>when(1,()=>{groove();run1(543,574,()=>play(575,585,bassIn))}));clip.ev={530:()=>{win(false,fx(.5),fy(.3))}}});dive(.5,.6,.5);clip.ev={214:()=>win(p,x,fy(.5))}}
+function slotGo(){const g=gate(),u=g.r-(GP-GO),x=fx(.5),y=fy(.52);if(!(g.open||u>-.06||g.r<.12)){slip('はじかれた！',x,y);return}const p=u>0&&u<.24;guide(null);add(p?700:400);part.press+=p?700:400;sp('slot',0,1);play(210,225,()=>{sp('scan',0,.8);flash=.4;fcol='#ffc933';play(510,541,()=>when(1,()=>{groove();run1(543,574,()=>play(575,585,bassIn))}));clip.ev={530:()=>{win(false,fx(.5),fy(.3))}}});dive(.5,.6,.5);clip.ev={214:()=>win(p,x,fy(.5))}}
 /* 光が走る：止まらずに駆け抜ける */
 function run1(a,b,then){humOn();play(a,b,()=>{humOff();then()},1.15);clip.run=1;clip.ev={[b-9]:()=>{sp('open',0,.7);FX.u.rays=2;FX.u.rx=FX.u.ry=.5;boom(fx(.5),fy(.48),36,YL,420);zoom=1;if(!CALM)FX.wave(fx(.5),fy(.48),30,900)}}}
 /* 2. ベース：弦をひっぱって放す。lo-hi=金色の範囲（1で切れる） */
