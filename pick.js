@@ -1,6 +1,6 @@
 /* 最初の画面で、遊ぶコインを選ぶ（青・黄・紫で共通） */
 (()=>{const ja=(new URLSearchParams(location.search).get('lang')||navigator.language||'ja').startsWith('ja'),B=new URL('.',document.currentScript.src).href,me=document.currentScript.dataset.me,q=location.search;
-const C=[['blue','','青','ドラム','BLUE','Drums','#39b8ff'],['yellow','yellow/','黄','ギター','YELLOW','Guitar','#ffd23a'],['purple',null,'紫','準備中','PURPLE','Soon','#c07bff']];
+const C=[['blue','','青','ドラム','BLUE','Drums','#39b8ff'],['yellow','yellow/','黄','ギター','YELLOW','Guitar','#ffd23a'],['purple','purple/','紫','歌','PURPLE','Vocals','#c07bff']];
 const st=document.createElement('style');st.textContent=`#pk{display:flex;gap:clamp(8px,3.5vw,18px);margin-top:14px;justify-content:center}
 #pk>*{width:88px;padding:6px 0 7px;border-radius:18px;border:2px solid #ffffff2e;background:#0a1430b8;color:#fff;text-decoration:none;font-size:15px;font-weight:900;line-height:1.25;touch-action:manipulation}
 #pk img{display:block;width:62px;height:62px;margin:0 auto 4px;pointer-events:none}#pk small{display:block;font-size:12px;font-weight:700;color:#cfe0f5}
@@ -13,4 +13,5 @@ const st=document.createElement('style');st.textContent=`#pk{display:flex;gap:cl
 const $=s=>document.querySelector(s),n=document.createElement('div');n.id='pk';n.setAttribute('role','group');n.setAttribute('aria-label',ja?'コインを えらぶ':'Pick a coin');
 for(const[id,to,j,js,e,es,k]of C){const on=id===me,x=document.createElement(!on&&to!==null?'a':'div');x.className=on?'me':to===null?'no':'';x.style.setProperty('--k',k);if(x.tagName==='A')x.href=B+to+q;if(on)x.setAttribute('aria-current','true');x.innerHTML=`<img src="${B}assets/c_${id}.webp" alt="">${ja?j:e}<small>${ja?js:es}</small>`;n.append(x)}
 $('#go').before(n);$('#ti p').innerHTML=ja?'コインを えらんで、動画の中へ飛びこもう。<br>音を出すと、もっと楽しいよ。':'Pick a coin and jump into the video.<br>Better with sound on.';
-let l=$('#bl');if(!l){l=document.createElement('a');l.id='bl';l.textContent=ja?'黄のコイン編も 遊ぶ':'Play the YELLOW coin too ▶';l.href=B+'yellow/';$('#re').append(l)}l.href+=q})();
+/* 結果の画面では、次のコインへ案内する（青→黄→紫→青） */
+let N=C[(C.findIndex(c=>c[0]===me)+1)%3],l=$('#bl');if(N[1]===null)N=C[0];if(!l){l=document.createElement('a');l.id='bl';$('#re').append(l)}l.textContent=ja?N[2]+'のコイン編も 遊ぶ':`Play the ${N[4]} coin too ▶`;l.href=B+N[1]+q})();
