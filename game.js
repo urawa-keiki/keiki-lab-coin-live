@@ -11,8 +11,10 @@ const BL={},BM=new Map(),PD=new Set();let last=null,lastF=-1;
 async function pack(n,ix,cb){const r=await fetch('assets/'+n+'.bin');if(!r.ok)throw Error(r.status);let u;if(r.body&&r.body.getReader){const rd=r.body.getReader(),b=new Uint8Array(ix.size);let o=0;for(;;){const{done,value}=await rd.read();if(done)break;if(o+value.length>b.length)throw Error('size');b.set(value,o);o+=value.length;cb&&cb(value.length)}if(o!==ix.size)throw Error('short');u=b}else{u=new Uint8Array(await r.arrayBuffer());cb&&cb(u.length)}
  for(const[f,o,l]of ix.f)BL[f]=new Blob([u.subarray(o,o+l)],{type:'image/webp'})}
 const KEEP=new Set();
-function need(f){if(!BL[f]||BM.has(f)||PD.has(f)||PD.size>7)return;PD.add(f);createImageBitmap(BL[f]).then(b=>{PD.delete(f);BM.set(f,b);if(BM.size>46)for(const k of BM.keys()){if(k===lastF||KEEP.has(k)||abs(k-curF)<14)continue;BM.get(k).close();BM.delete(k);if(BM.size<=40)break}}).catch(()=>PD.delete(f))}
+function need(f){if(!BL[f]||BM.has(f)||PD.has(f)||PD.size>7)return;PD.add(f);createImageBitmap(BL[f]).then(b=>{PD.delete(f);BM.set(f,b);if(BM.size>50)for(const k of BM.keys()){if(k===lastF||KEEP.has(k)||abs(k-curF)<9)continue;BM.get(k).close();BM.delete(k);if(BM.size<=40)break}}).catch(()=>PD.delete(f))}
 let curF=0,dirF=1;
+/* 光の場面だけは、あいだのコマも使う。ゆっくり動かすほど細かく */
+function fine(f,sp){const st=sp>24?1:sp>11?.5:.25,q=round(f/st)*st;curF=q;need(q);for(let i=1;i<9;i++)need(q+i*st*dirF);need(q-st*dirF);let b=null,e=.8;for(const k of BM.keys()){const d=abs(k-f);if(d<e){e=d;b=k}}if(b!==null){last=BM.get(b);lastF=b}}
 function show(f){f=round(f);curF=f;need(f);for(let i=1;i<11;i++)need(f+i*dirF);if(dirF>0)need(f-1);let g=f;if(!BM.has(f))for(let i=1;i<4;i++)if(BM.has(f-i*dirF)){g=f-i*dirF;break}
  if(BM.has(g)){last=BM.get(g);lastF=g}}
 /* ---------- 音 ---------- */
@@ -63,10 +65,12 @@ function slotGo(v){guide(null);const p=v>900;add(p?500:300);part.press+=p?500:30
 const RT=[{a:273,b:293,d:[[279,-1,0],[291,0,1],[293,1,0]],h:307.5,e:326,s:'指でなぞって 光を運べ！',par:3.2,pad:322},{a:328,b:347,d:[[336,-1,0],[345,0,1],[347,1,0]],h:361.5,e:380,s:'いそげ！',par:2.4,pad:376},{a:382,b:402,d:[[395,-1,0],[400,0,1],[402,1,0]],h:415.5,e:440,s:'ラスト！',par:2.4,pad:436}];
 let tr=null;function trace(i){const r=RT[i];tr={i,r,p:r.a,q:r.a,idle:0,t:now,lift:0};S='trace';f=r.a;guide(r.s);humOn()}
 const dirAt=()=>{const{r,p}=tr;return r.d.find(d=>p<d[0]-.3)||r.d[r.d.length-1]};
-function traceMove(dx,dy){if(!tr)return;const d=dirAt(),k=(dx*d[1]+dy*d[2])/max(320,min(VW,460))*390/12.5;if(k>0){tr.q=min(tr.r.b,tr.p+7,tr.q+k);tr.idle=0}else tr.q=max(tr.r.a,tr.q+k*.5)}
-function traceStep(dt){const r=tr.r;tr.idle+=dt;if(tr.idle>.45)tr.q=max(r.a,tr.q-dt*7);const v=cl(tr.q-tr.p,-dt*18,dt*44);tr.p+=v;dirF=v<0?-1:1;f=tr.p;const m=v/dt/30;humSet((tr.p-r.a)/(r.b-r.a),cl(abs(m)*.9+.15));
+function traceMove(dx,dy){if(!tr)return;const D=tr.r.d,i=max(0,D.findIndex(d=>tr.q<d[0]-.05)),d=D[i]||D[D.length-1],n=D[i+1],o=D[i-1],g=max(320,min(VW,460))/390*11;let k=dx*d[1]+dy*d[2];
+ if(n&&tr.q>d[0]-3)k=max(k,dx*n[1]+dy*n[2]);if(o&&tr.q<o[0]+2)k=max(k,dx*o[1]+dy*o[2]);
+ const w=hypot(dx,dy);if(k>w*.25){k=k*.6+w*.4;tr.q=min(tr.r.b,tr.p+9,tr.q+k/g);tr.idle=0}else if(k<-w*.8)tr.q=max(tr.r.a,tr.q+k/g*.5)}
+function traceStep(dt){const r=tr.r;tr.idle+=dt;if(!ptr.d&&tr.idle>.7)tr.q=max(r.a,tr.q-dt*6);const gp=tr.q-tr.p,v=cl(gp>0?min(gp,max(gp*(1-Math.exp(-dt*16)),dt*9)):gp*(1-Math.exp(-dt*16)),-dt*18,dt*46);tr.p+=v;tr.sp=lerp(tr.sp||0,abs(v)/dt,.25);dirF=v<0?-1:1;f=tr.p;const m=v/dt/22;humSet((tr.p-r.a)/(r.b-r.a),cl(abs(m)*.9+.15));
  if(m>.15&&!CALM&&random()<.8){const d=dirAt();P.push({x:fx(.5),y:fy(.5),vx:-d[1]*130+rnd(-70,70),vy:-d[2]*130+rnd(-70,70),l:rnd(.25,.5),m:.5,r:rnd(1.5,4),col:random()<.5?'#8ff0ff':'#fff'})}
- if(tr.p>=r.b-.05)arrive()}
+ if(tr.p>=r.b-.12)arrive()}
 function arrive(){const{r,i}=tr,s=now-tr.t,pts=round(lerp(700,250,cl((s-r.par)/4)));humOff();guide(null);part.light+=pts;add(pts);say(s<=r.par?'ぴったり！':'いいね！',s<=r.par?'#ffe14d':'#7fe3ff',.2);sp('open',0,.8);buzz(30);flash=.45;fcol='#2bc4ff';boom(fx(.5),fy(.5),34,['#39e0ff','#fff'],330);tr=null;
  /* 動画の一打目が、曲の拍に重なるように流す */
  const n=T(),need=(r.h-r.b)/30;let hit;if(!M.on){hit=n+need;M.on=true;M.t0=hit;M.next=hit;M.k=1;M.s=M.h=0;M.phase=4;M.stage=false}else hit=M.t0+ceil((n+.3-M.t0)/B)*B;
@@ -119,9 +123,9 @@ function draw(){c.setTransform(D,0,0,D,0,0);c.fillStyle='#060a14';c.fillRect(0,0
 const PIM=[];async function padPics(){for(const[i,r]of RT.entries()){const b=await createImageBitmap(BL[r.pad]),k=document.createElement('canvas');k.width=k.height=220;const s=576*.86;k.getContext('2d').drawImage(b,576*.505-s/2,1024*.492-s/2,s,s,0,0,220,220);b.close();PIM[i]=k}}
 let lt=0;function frame(ms){requestAnimationFrame(frame);const dt=min(.05,max(.001,(ms-lt)/1000));lt=ms;if(ac&&ac.state==='suspended'&&S!=='title')return draw();now+=dt;
  if(S==='title'){const u=(now*7)%14;f=u<7?u:14-u;dirF=1}else if(S==='clip')clipStep();else if(S==='press'){const x=T()-LAT()-PT();f=lerp(71,81,cl((x+3*B)/(3*B+.12)));if(x>min(.24,.14+tries*.035)+.02)miss(false)}else if(S==='slot'){const u=((now-sT)*12)%12;f=191+(u<6?u:12-u)}else if(S==='trace')traceStep(dt);else if(S==='beat')beatStep();else if(S==='stage')stageStep();else if(S==='end'){f=456+((now-endT)*15)%22;if(f>478)f=478}
- seq();show(f);shake*=Math.exp(-dt*9);flash*=Math.exp(-dt*7);zoom*=Math.exp(-dt*6);if(shake<.3)shake=0;PD3.forEach(q=>q.a*=Math.exp(-dt*12));for(let i=P.length-1;i>=0;i--){const p=P[i];p.l-=dt;if(p.l<=0){P.splice(i,1);continue}p.vy+=420*dt;p.x+=p.vx*dt;p.y+=p.vy*dt}for(let i=TX.length-1;i>=0;i--)if((TX[i].l-=dt)<=0)TX.splice(i,1);draw()}
+ seq();S==='trace'&&tr?fine(f,tr.sp||0):show(f);shake*=Math.exp(-dt*9);flash*=Math.exp(-dt*7);zoom*=Math.exp(-dt*6);if(shake<.3)shake=0;PD3.forEach(q=>q.a*=Math.exp(-dt*12));for(let i=P.length-1;i>=0;i--){const p=P[i];p.l-=dt;if(p.l<=0){P.splice(i,1);continue}p.vy+=420*dt;p.x+=p.vx*dt;p.y+=p.vy*dt}for(let i=TX.length-1;i>=0;i--)if((TX[i].l-=dt)<=0)TX.splice(i,1);draw()}
 /* ---------- 読みこみ ---------- */
-const go=$('#go');async function load(){go.disabled=true;try{const ix=await(await fetch('assets/index.json')).json(),tot=ix.a.size+ix.b.size+ix.c.size;let g=0;const cb=n=>{g+=n;go.textContent=`${t('準備中')} ${min(99,floor(g/tot*100))}%`};const a=pack('a',ix.a,cb);a.then(()=>{if(!lt)requestAnimationFrame(frame)}).catch(()=>{});await Promise.all([a,pack('b',ix.b,cb),pack('c',ix.c,cb),...SN.map(async n=>{const r=await fetch('assets/'+n);if(!r.ok)throw Error(n);RAW[n]=await r.arrayBuffer()})]);await padPics();go.textContent=t('スタート');go.disabled=false;go.onclick=begin}catch(e){console.error(e);go.textContent=t('読みこめませんでした。もう一度');go.disabled=false;go.onclick=load}}
+const go=$('#go');async function load(){go.disabled=true;try{const ix=await(await fetch('assets/index.json?v=2')).json(),tot=ix.a.size+ix.b.size+ix.c.size;let g=0;const cb=n=>{g+=n;go.textContent=`${t('準備中')} ${min(99,floor(g/tot*100))}%`};const a=pack('a',ix.a,cb);a.then(()=>{if(!lt)requestAnimationFrame(frame)}).catch(()=>{});await Promise.all([a,pack('b',ix.b,cb),pack('c',ix.c,cb),...SN.map(async n=>{const r=await fetch('assets/'+n);if(!r.ok)throw Error(n);RAW[n]=await r.arrayBuffer()})]);await padPics();pack('m',ix.m).catch(()=>{});go.textContent=t('スタート');go.disabled=false;go.onclick=begin}catch(e){console.error(e);go.textContent=t('読みこめませんでした。もう一度');go.disabled=false;go.onclick=load}}
 let bg=false;async function begin(){if(bg)return;bg=true;try{audio();ac.resume();if(!SB.k)await Promise.all(SN.map(dec))}catch(e){console.error(e)}bg=false;start()}
 $('#ag').onclick=()=>{if(ac&&ac.state!=='running')ac.resume();start()};
 fit();load();
