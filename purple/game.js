@@ -110,11 +110,11 @@ let LT=null,L2T=null;function later(d,fn){LT={t:now+d,fn}}
 function later2(d,fn){L2T={t:now+d,fn,s:S}}
 function holdStep(){if(LT&&now>=LT.t){const g=LT.fn;LT=null;g()}}
 /* 1. 投入口：青→黄→紫→黄…と流れる光が、紫に来た時だけ開く */
-const ST=.3,GP=ST*4,SX=[.17,.5,.835],SC=['#2bb8ff','#ffc933','#e05aff'];let sk=-1;
+const ST=.36,GP=ST*4,SX=[.17,.5,.835],SC=['#2bb8ff','#ffc933','#e05aff'];let sk=-1;
 function slotIn(){back=slotIn;S='slot';KEEP.clear();for(let k=221;k<225;k++)KEEP.add(k);sT=T()+.2;sk=-1;free=true;guide('紫に 光ったら 下へはじけ！')}
 const gate=()=>{const u=(((T()-LAT()-sT)%GP)+GP)%GP,k=min(3,floor(u/ST));return{i:[0,1,2,1][k],open:k===2,u:(u-k*ST)/ST,d:u-2*ST}};
 function slotStep(){const u=(now*9)%6;f=221+(u<3?u:6-u);const g=gate(),k=floor((T()-LAT()-sT)/ST);if(k!==sk){sk=k;if(k>=0){bell(NOTE[[0,2,4][g.i]],T(),g.open?.2:.09,g.open?.55:.22);if(g.open){FX.u.edge=.65;FX.u.ec=[.8,.2,1];zoom=max(zoom,.35)}}}}
-function slotGo(){const g=gate(),x=fx(.835),y=fy(.47);if(g.d<-.07||g.d>ST+.07){slip('はじかれた！',x,y);return}const p=g.d>=-.01&&g.d<ST*.75,s=p?700:400;guide(null);add(s);part.press+=s;sp('slot',0,1);
+function slotGo(){const g=gate(),x=fx(.835),y=fy(.47);if(g.d<-.08||g.d>ST+.11){slip('はじかれた！',x,y);return}const p=g.d>=-.01&&g.d<ST*.72,s=p?700:400;guide(null);add(s);part.press+=s;sp('slot',0,1);
  play(224,238,()=>when(1,()=>{sp('scan',0,.8);flash=.4;fcol='#ff5af0';play(838,851,()=>{groove();run1(852,897,888,echoIn,[913,914])},1.2);clip.ev={846:()=>{FX.u.edge=1.2;FX.u.ec=[.9,.2,1];zoom=1;boom(fx(.5),fy(.46),44,VL,420);if(!CALM)FX.wave(fx(.5),fy(.46),34,900);bell(NOTE[5],T(),.14,.8);bell(NOTE[7],T()+.07,.12,.9)}}}));dive(.835,.6,.5);clip.nx=[838,839,840,841];clip.ev={229:()=>win(p,x,fy(.46))}}
 /* 光が走る：止まらずに駆け抜ける。e=光が届くコマ */
 function run1(a,b,e,then,nx){humOn();play(a,b,()=>{humOff();then()},1.15);clip.run=1;clip.nx=nx;clip.e=e;clip.ev={[e]:()=>{sp('open',0,.7);FX.u.rays=2;FX.u.rx=FX.u.ry=.5;boom(fx(.5),fy(.48),36,VL,420);zoom=1;if(!CALM)FX.wave(fx(.5),fy(.48),30,900)}}}
@@ -127,14 +127,16 @@ const bead=(o,r)=>{const a=-PI/2+TAU*o/BAR;return[fx(.5)+cos(a)*r,fy(.497)+sin(a
 function echoStep(){for(const k of KEEP)need(k);const i=floor((now-rv)*30);f=i<RS.length?RS[i]:913+floor(now*1.6)%2;const q=ec,x=T()-LAT();if(!q||q.done)return;
  for(const b of q.b)if(!b.c&&x>=q.t+b.o){b.c=1;rv=now;const[X,Y]=bead(b.o,RR());boom(X,Y,12,CY,240);if(!CALM)FX.wave(fx(.5),fy(.5),14,700);FX.u.edge=max(FX.u.edge,.4);FX.u.ec=[.1,.8,1];zoom=max(zoom,.35)}
  if(!q.go&&x>q.r-B*.9){q.go=1;say('きみの番！','#ffd83d',.2,50,.8);guide('おなじ リズムで タップ！');bell(NOTE[4],T(),.12,.3);FX.u.edge=.9;FX.u.ec=[1,.72,.15]}
- for(const b of q.b)if(!b.j&&x>q.r+b.o+.17){b.j=-1;return echoNG('ぬけた！')}}
-function echoNG(s){ec.done=1;if(!slip(s,fx(.5),fy(.5)))later2(.9,()=>call1(.2))}
+ for(const b of q.b)if(!b.j&&x>q.r+b.o+EW){b.j=-1;return echoErr('ぬけた！')}}
+const EW=.17;function echoNG(s){ec.done=1;if(!slip(s,fx(.5),fy(.5)))later2(.9,()=>call1(.2))}
+function echoErr(s){const q=ec;q.bad=(q.bad||0)+1;if(q.bad>1)return echoNG(s);say(s,'#ff9a5a',.2,40,.5);FX.u.red=max(FX.u.red,.35);shake=max(shake,CALM?0:6);if(ac)slide(130,70,T(),.18,.2,'square');if(q.b.every(n=>n.j))echoEnd()}
 function echoHit(){const q=ec,x=T()-LAT();padA=1;if(!q||q.done)return;if(x<q.r-.2){if(x>q.t-.2&&x<q.r-B)say('まずは 聞いて！','#7fe3ff',.2,34,.5);return}
- let b=null;for(const n of q.b)if(!n.j&&(!b||abs(q.r+n.o-x)<abs(q.r+b.o-x)))b=n;const d=b?abs(q.r+b.o-x):9;if(d>.16)return echoNG('ズレた！');
+ let b=q.b.find(n=>!n.j&&abs(q.r+n.o-x)<=EW);if(!b){for(const n of q.b)if(!b||abs(q.r+n.o-x)<abs(q.r+b.o-x))b=n;const z=abs(q.r+b.o-x);if(z<.34){if(b.j<0)return;if(!b.j){b.j=-1;return echoErr('ズレた！')}}return echoErr('ズレた！')}const d=abs(q.r+b.o-x);
  b.j=d<.07?2:1;rv=now;sp('ro'+b.n,0,1.2);sp('k',0,.6);const p=b.j===2,s=p?90:60,[X,Y]=bead(b.o,RR());add(s);part.light+=s;boom(X,Y,p?26:14,p?GOLD:BLUE,p?380:260);zap(fx(.5),fy(.54),X,Y,p?'#ffd83d':'#39e0ff',.22,p?2:1);if(!CALM)FX.wave(fx(.5),fy(.5),p?26:16,900);FX.u.edge=max(FX.u.edge,.5);FX.u.ec=p?[1,.72,.15]:[.1,.7,1];zoom=max(zoom,.55);shake=max(shake,CALM?0:4);buzz(12);
- if(q.b.every(n=>n.j>0)){q.done=1;const g=q.b.filter(n=>n.j===2).length>=q.b.length*.6,s=(g?300:180)+er*80;add(s);part.light+=s;win(g,fx(.5),fy(.5));er++;guide(null);if(er<EC.length)later2(er>1?.8:.3,()=>call1(er>1?.2:.05));else{S='hold';band(0,0,.6);bandOn(nextBar(.1));later(.95,()=>when(2,()=>run1(921,954,944,tuneIn,[967,968,957])))}}}
+ if(q.b.every(n=>n.j))echoEnd()}
+function echoEnd(){const q=ec;{q.done=1;const g=!q.bad&&q.b.filter(n=>n.j===2).length>=q.b.length*.6,s=(g?300:180)+er*80;add(s);part.light+=s;win(g,fx(.5),fy(.5));er++;guide(null);if(er<EC.length)later2(er>1?.8:.3,()=>call1(er>1?.2:.05));else{S='hold';band(0,0,.6);bandOn(nextBar(.1));later(.95,()=>when(2,()=>run1(921,954,944,tuneIn,[967,968,957])))}}}
 /* 3. 声あわせ：指の上下で、自分の声の高さが変わる。h=あわせる秒数 z=許す幅 l=制限時間 */
-const HT=1.05,HOP=[.25,.6875,.4375,.875,.5625,.3125],TU=[{s:'上下に なぞって 声をあわせろ！',h:1.1,z:.062,l:8,g:()=>.6875},{s:'動く声を 追いかけろ！',h:1.7,z:.062,l:9,g:n=>.52+.3*sin(n*1.75+.4)},{s:'とびはねる声だ！',h:1.55,z:.064,l:10,g:n=>{const i=floor(n/HT),u=cl((n/HT-i)*8);return lerp(HOP[(i+5)%6],HOP[i%6],i?u:1)}}];
+const HT=1.05,HOP=[.25,.6875,.4375,.875,.5625,.3125],TU=[{s:'上下に なぞって 声をあわせろ！',h:1,z:.068,l:9,g:()=>.6875},{s:'動く声を 追いかけろ！',h:1.55,z:.068,l:10,g:n=>.52+.3*sin(n*1.6+.4)},{s:'とびはねる声だ！',h:1.5,z:.068,l:11,g:n=>{const i=floor(n/HT),u=cl((n/HT-i)*8);return lerp(HOP[(i+5)%6],HOP[i%6],i?u:1)}}];
 let tn=null;const ty=v=>fy(lerp(.77,.23,v));
 function tuneIn(){back=()=>{if(!M.on){groove();vol[2]=.6;bandOn(M.t0)}tuneIn()};S='tune';free=true;KEEP.clear();for(let k=957;k<=968;k++)KEEP.add(k);tn={r:0,c:.3,g:0,t:now,b:null,tg:.6875,on:false,mo:0,wt:.25};band(0,0,.35);voxOn();guide(TU[0].s)}
 function tuneSet(r){tn.r=r;tn.g=0;tn.t=now;tn.wt=.6;guide(TU[r].s)}
@@ -147,29 +149,29 @@ function tuneStep(dt){for(const k of KEEP)need(k);const q=tn,U=TU[q.r];if(q.wt>0
  if(n>U.l&&!slip('時間切れ！',fx(.5),fy(.5)))tuneSet(q.r)}
 /* 4. マイク：回す速さが、そのまま曲の速さになる。ちょうどよければ映像が進み、マイクがおりてくる */
 const W0=1/(2*B),CY0=.6;let ck=null;
-function crankIn(){back=crankIn;S='crank';free=true;KEEP.clear();M.on=false;band(.8,.7,.6,.55);bandOn(T()+.05,0,.001);ck={p:0,w:0,v:0,A:-PI/2,hd:null,on:false,s:0,h:0,st:0,ph:0,t:now,r:0,z:[.76,1.3],bt:0};guide('くるくる回して マイクを おろせ！')}
+function crankIn(){back=crankIn;S='crank';free=true;KEEP.clear();M.on=false;band(.8,.7,.6,.55);bandOn(T()+.05,0,.001);ck={p:0,w:0,v:0,A:-PI/2,hd:null,on:false,s:0,h:0,st:0,ph:0,t:now,r:0,z:[.7,1.4],bt:0};guide('くるくる回して マイクを おろせ！')}
 const wrap=a=>a>PI?a-TAU:a<-PI?a+TAU:a;
 function grab3(x,y){const q=ck;q.px=x;q.py=y;q.hd=null;q.on=true;q.key=0}
 function turn(x,y){const q=ck,dx=x-q.px,dy=y-q.py;if(hypot(dx,dy)<7)return;const h=Math.atan2(dy,dx);if(q.hd!==null){const d=wrap(h-q.hd);if(abs(d)<2.3)q.s+=d}q.hd=h;q.px=x;q.py=y}
-function crankStep(dt){const q=ck,v=q.s/TAU/dt;q.s=0;if(q.key)q.v=min(2.4,abs(q.v)+dt*.9);else q.v+=(v-q.v)*(1-Math.exp(-dt*4.5));if(q.st>0){q.st-=dt;q.v*=Math.exp(-dt*9)}q.w=abs(q.v);if(q.w>.05)q.dir=q.v<0?-1:1;const tA=q.key||q.w>.05&&q.hd===null?q.A+q.v*TAU*dt:q.hd!==null&&q.w>.05?q.hd-(q.dir||1)*PI/2:-PI/2+now*W0*TAU;q.A=q.key?tA:q.A+wrap(((tA-q.A)%TAU+TAU+PI)%TAU-PI)*(1-Math.exp(-dt*20));
- const r=q.r=q.w/W0,Z=q.z=q.p<.5?[.76,1.3]:[.84,1.2],inz=r>=Z[0]&&r<=Z[1];q.ph+=q.w*(q.dir||1)*dt*TAU;
+function crankStep(dt){const q=ck,v=q.s/TAU/dt;q.s=0;if(q.key)q.v=min(2.4,abs(q.v)+dt*.9);else q.v+=(v-q.v)*(1-Math.exp(-dt*3.8));if(q.st>0){q.st-=dt;q.v*=Math.exp(-dt*9)}q.w=abs(q.v);if(q.w>.05)q.dir=q.v<0?-1:1;const tA=q.key||q.w>.05&&q.hd===null?q.A+q.v*TAU*dt:q.hd!==null&&q.w>.05?q.hd-(q.dir||1)*PI/2:-PI/2+now*W0*TAU;q.A=q.key?tA:q.A+wrap(((tA-q.A)%TAU+TAU+PI)%TAU-PI)*(1-Math.exp(-dt*20));
+ const r=q.r=q.w/W0,Z=q.z=q.p<.5?[.7,1.4]:[.78,1.3],inz=r>=Z[0]&&r<=Z[1];q.ph+=q.w*(q.dir||1)*dt*TAU;
  const R=cl(r,.001,2.2),n=T();for(const b of BS){b.s.playbackRate.setTargetAtTime(R,n,.04);b.q.gain.setTargetAtTime(vol[b.i]*cl(r*2.2-.15),n,.05)}
- if(inz){if(!q.in){bell(NOTE[5],T(),.08,.25)}q.p+=dt/5.4;FX.u.glow=max(FX.u.glow,.7);FX.u.edge=max(FX.u.edge,.35);FX.u.ec=[.85,.3,1];q.bt+=dt;if(q.bt>B){q.bt=0;zoom=max(zoom,.45)}}else if(r<.3)q.p=max(0,q.p-dt*.03);q.in=inz;
- if(r>Z[1]+.3){q.h+=dt/.85;shake=max(shake,CALM?0:q.h*7);FX.u.red=max(FX.u.red,q.h*.4);FX.u.chroma=max(FX.u.chroma,CALM?0:q.h*.04)}else q.h=max(0,q.h-dt*1.6);
+ if(inz){if(!q.in){bell(NOTE[5],T(),.08,.25)}q.p+=dt/4.8;FX.u.glow=max(FX.u.glow,.7);FX.u.edge=max(FX.u.edge,.35);FX.u.ec=[.85,.3,1];q.bt+=dt;if(q.bt>B){q.bt=0;zoom=max(zoom,.45)}}else if(r>.35&&r<2.1)q.p+=dt/4.8*.2;else if(r<.3)q.p=max(0,q.p-dt*.03);q.in=inz;
+ if(r>Z[1]+.45){q.h+=dt/1.1;shake=max(shake,CALM?0:q.h*7);FX.u.red=max(FX.u.red,q.h*.4);FX.u.chroma=max(FX.u.chroma,CALM?0:q.h*.04)}else q.h=max(0,q.h-dt*1.6);
  if(!CALM&&q.w>.2&&random()<q.w*.5){const a=q.A+rnd(-.2,.2),K=SW*.33;P.push({x:fx(.5)+cos(a)*K,y:fy(CY0)+sin(a)*K,vx:-sin(a)*260*(q.dir||1),vy:cos(a)*260*(q.dir||1),l:.4,m:.4,g:0,r:rnd(1.5,3.4),col:inz?'#ffd83d':q.h>.1?'#ff5a3a':'#c46bff'})}
  const g=r<.18?'くるくる回して マイクを おろせ！':r<Z[0]?'もっと はやく！':r>Z[1]?'はやすぎ！':'その調子！';if(q.gs!==g&&now-(q.gt||0)>.25){q.gs=g;q.gt=now;guide(g)}
  f=1000+38*cl(q.p);
  if(q.h>=1){q.h=0;q.st=.7;q.p=max(0,q.p-.15);slip('回しすぎ！',fx(.5),fy(CY0));return}
- if(q.p>=1){const p=now-q.t<10.5,s=p?700:450;add(s);part.light+=s;win(p,fx(.54),fy(.46));guide(null);S='hold';f=1038;ck=null;for(const b of BS)b.s.playbackRate.setTargetAtTime(1,T(),.05);later(.8,dim)}}
+ if(q.p>=1){const p=now-q.t<8.5,s=p?700:450;add(s);part.light+=s;win(p,fx(.54),fy(.46));guide(null);S='hold';f=1038;ck=null;for(const b of BS)b.s.playbackRate.setTargetAtTime(1,T(),.05);later(.8,dim)}}
 /* 工場の灯りが落ちて、ふたりが紫を待つ。曲はレコードが止まるように下がる */
 function dim(){const n=T(),o=BS;BS=[];for(const b of o){b.s.playbackRate.cancelScheduledValues(n);b.s.playbackRate.setValueAtTime(1,n);b.s.playbackRate.linearRampToValueAtTime(.05,n+.85);b.q.gain.setTargetAtTime(0,n+.6,.09);b.s.stop(n+1.3)}play(1040,1062,()=>when(4,jumpIn),.8);clip.ev={1049:()=>{slide(95,28,T(),.5,.7);hiss(T(),.25,900,120,.5);FX.u.exp=-.4;shake=CALM?0:9}}}
 /* 5. 登場：3・2・1で上へはじくと、紫が飛び出す */
 let jt=0,jk=-1;function jumpIn(){back=jumpIn;S='jump';free=true;M.on=false;jumpSet()}
 function jumpSet(){jt=T()+.55+3*B;jk=-1;S='jump';guide('3・2・1で 上へ はじけ！')}
-function jumpStep(){const x=T()-LAT()-jt,k=floor((x+3*B)/B+.001);f=lerp(1064,1071,cl((x+3*B)/(3*B)));if(k!==jk&&k>=0&&k<4){jk=k;if(k<3)count(k)}if(x>.24)jumpNG('おそい！')}
+function jumpStep(){const x=T()-LAT()-jt,k=floor((x+3*B)/B+.001);f=lerp(1064,1071,cl((x+3*B)/(3*B)));if(k!==jk&&k>=0&&k<4){jk=k;if(k<3)count(k)}if(x>.3)jumpNG('おそい！')}
 function count(k){say(String(3-k),'#ffb8ff',.42,96,.42);sp('k',0,1.3);beep(520+k*110,0,.12,.16,'square');FX.u.edge=.6+k*.25;FX.u.ec=[.85,.2,1];zoom=max(zoom,.4+k*.25);boom(fx(.2),fy(.62),8+k*5,['#ff9af5'],200,-PI,0);boom(fx(.8),fy(.62),8+k*5,['#8fe6ff'],200,-PI,0)}
 function jumpNG(s){if(!slip(s,fx(.5),fy(.6))){S='hold';later(.75,jumpSet)}}
-function jumpGo(){const x=T()-LAT()-jt-.03;if(x<-1.1)return;if(abs(x)>.2)return jumpNG(x<0?'はやい！':'おそい！');const p=abs(x)<.085,s=p?600:350;guide(null);add(s);part.light+=s;sp('rise',0,.8);sp('k',0,1.2);const j=jt;play(1072,1092,()=>stageIn(j+2*B),1.05);win(p,fx(.5),fy(.6));flash=.4;fcol='#ffd8ff';boom(fx(.5),fy(.64),70,[...VL,'#8fe6ff'],560,-PI*.95,-PI*.05);
+function jumpGo(){const x=T()-LAT()-jt-.045;if(x<-1.1)return;if(abs(x)>.24)return jumpNG(x<0?'はやい！':'おそい！');const p=abs(x)<.085,s=p?600:350;guide(null);add(s);part.light+=s;sp('rise',0,.8);sp('k',0,1.2);const j=jt;play(1072,1092,()=>stageIn(j+2*B),1.05);win(p,fx(.5),fy(.6));flash=.4;fcol='#ffd8ff';boom(fx(.5),fy(.64),70,[...VL,'#8fe6ff'],560,-PI*.95,-PI*.05);
  clip.ev={1077:()=>{hiss(T(),.5,500,7000,.35);FX.u.rays=2.4;FX.u.rx=.5;FX.u.ry=.6},1086:()=>{shake=CALM?0:10;slide(120,40,T(),.3,.5);if(!CALM)FX.wave(fx(.5),fy(.78),36,900);boom(fx(.5),fy(.78),40,VL,420,-PI,0)}}}
 /* 6. 歌：光の線を指の上下でなぞる。指の高さが、そのまま歌声の高さになる。[16分の位置,長さ,高さの段] */
 const LP=[63,64,66,67,69,71,74,76],END=11,TIE=[[0,5],[3,5],[5,4],[7,3],[10,1],[0,2],[3,3],[5,4],[10,5],[12,6],[0,7],[4,6],[6,5],[10,3],[0,4],[3,3],[5,2],[8,0],[11,2],[13,5]];
@@ -192,11 +194,11 @@ function shakeHit(){const x=T()-LAT();if(S!=='stage'||fin||x<FT-2*BAR||x>FT-.12)
 /* 歌声：曲と同じ一音を、指の高さで上下させる */
 function sing(n){n.v=1;if(!ac||!SB.sing)return;const s=ac.createBufferSource(),q=ac.createGain(),g=SG[n.i];s.buffer=SB.sing;q.gain.value=0;s.connect(q);q.connect(vbus());s.start(max(n.t,T()),g[4],g[5]);n.v={s,q};beep(440*2**((n.m-69)/12)*10/9,max(n.t,T()),min(n.len,.24),.03)}
 function hush(){for(const n of NT)if(n.v&&n.v.q)n.v.q.gain.setTargetAtTime(0,T(),.03)}
-function judge(n){const r=n.g/max(.05,n.len-.1),p=r>=.8&&n.dv/max(.01,n.g)<.46;if(r<.42)return missed(n);n.j=p?2:1;combo++;run++;hits+=p?1:.6;const s=(p?130:75)*(1+min(9,floor(combo/4))*.1)*(lay>2?1.5:1)|0,b=LB(),X=b.j,Y=lyY(b,n.l);add(s);part.drum+=s;heat=min(1,heat+.05);
+function judge(n){const r=n.g/max(.05,n.len-.1),p=r>=.8&&n.dv/max(.01,n.g)<.4;if(r<.36)return missed(n);n.j=p?2:1;combo++;run++;hits+=p?1:.6;const s=(p?130:75)*(1+min(9,floor(combo/4))*.1)*(lay>2?1.5:1)|0,b=LB(),X=b.j,Y=lyY(b,n.l);add(s);part.drum+=s;heat=min(1,heat+.05);
  boom(X,Y,p?30:14,p?GOLD:VL,p?420:280);if(!CALM)FX.wave(X,Y,p?16:9,800);FX.u.rays=max(FX.u.rays,p?.55:.3);FX.u.rx=.55;FX.u.ry=.54;zoom=max(zoom,p?.6:.35);FX.u.edge=max(FX.u.edge,p?.4:.2);FX.u.ec=p?[1,.6,.4]:[.8,.3,1];if(p)bell(NOTE[4+combo%5],T(),.05,.3);buzz(10);if(combo%10===0&&life<3){life++;bell(NOTE[8],T(),.18,1);boom(VW/2+(life-2)*30,33+SA,22,GOLD,220)}
  TX.length=0;TX.push({s:t(p?'ぴったり！':'いいね！'),col:p?'#ffe14d':'#7fe3ff',y:.7,sz:p?40:32,l:.4,m:.4});
  if(lay<3&&run>=NEED[lay]){run=0;lz3=1;lay++;fever=lay===3;band(.75,lay>1?.6:0,lay>2?.75:0);ct={t:now,k:lay};const k=LC[lay-1];FX.u.exp=max(FX.u.exp,.3);FX.u.edge=1.1;FX.u.ec=[[.1,.7,1],[1,.75,.1],[1,.4,.95]][lay-1];say(['ドラムが きた！','ギターが きた！','コーラスが きた！'][lay-1],k,.7,44,1.1);[0,2,4].forEach((z,i)=>bell(NOTE[min(8,lay+1+z)],T()+i*.05,.12,.7));boom(VW/2+(lay-2)*92,fy(.955),26,[k,'#fff'],300)}}
-function missed(n){n.j=-1;if(!hits&&n.t<M.s0+2*BAR-.1){if(!hint)guide('光の線を なぞって 歌え！');return}combo=0;run=0;heat*=.5;padE=1;mis++;fever=false;const b=LB();if(lay&&!n.vb){lay--;band(lay?.75:0,lay>1?.6:0,0)}if(mis%4===0){if(lose('ミス！',b.j,lyY(b,n.l)))blackout();else TX[0].y=.7}else{FX.u.red=max(FX.u.red,.45);FX.u.glitch=max(FX.u.glitch,CALM?0:.35);slide(130,70,T(),.18,.22,'square')}}
+function missed(n){n.j=-1;if(!hits&&n.t<M.s0+2*BAR-.1){if(!hint)guide('光の線を なぞって 歌え！');return}combo=0;run=0;heat*=.5;padE=1;mis++;fever=false;const b=LB();if(lay&&!n.vb){lay--;band(lay?.75:0,lay>1?.6:0,0)}if(mis%5===0){if(lose('ミス！',b.j,lyY(b,n.l)))blackout();else TX[0].y=.7}else{FX.u.red=max(FX.u.red,.45);FX.u.glitch=max(FX.u.glitch,CALM?0:.35);slide(130,70,T(),.18,.22,'square')}}
 /* how: 0=本番 1=もう一度の機会で成功 2=青と黄が助ける */
 function finale(how=0){const d=abs(T()-LAT()-FT),p=!how&&d<.1,s=how>1?0:how?500:(p?1500:1000)+min(shk,26)*20;for(const n of NT)if(!n.j){const r=n.g/max(.05,n.len-.1);n.j=r<.42?-1:r<.8?1:2;hits+=n.j>1?1:n.j>0?.6:0}hits+=how>1?0:how?.6:1;S='stage';guide(null);add(s);part.drum+=s;hush();fin={t:T(),p,k:0};bandOff();M.on=false;sp('fin',0,1.15);sp('k',0,1.1);sp('c',0,.9);const X=fx(.5),Y=fy(.45);win(p,X,Y);flash=.7;fcol='#fff';TX.length=0;if(how>1)say('ふたりが たすけてくれた！','#9fe8ff',.2,46,1.5);else say(p?'ぴったり！':'いいね！','#ffe14d',.2,60,1);fin.at=how>1?1.5:.75;stop=.12;for(let i=0;i<9;i++)zap(rnd(0,VW),0,rnd(.2,.8)*VW,fy(.6),LC[i%3],.5)}
 const CONF=['#ffd83d','#39c6ff','#c46bff','#ff5d8f','#39ffb0'];
@@ -207,9 +209,9 @@ function look(x,n0){if(x<M.s0+BAR-.03){const k=(n0-s1)*16,z=(now*7)%6;return k<1
  if(ct){const k=(now-ct.t)*30,[a,n]=[[807,11],[742,16],[971,4]][ct.k-1];if(now-ct.t<.62)return a+(n<5?floor(k/3)%4:k%n);ct=null}
  if(x>FT-2*BAR-.02){const z=((x-FT)*9)%22,y=(z+22)%22;return vOn>.4?1203+(y<11?y:22-y):1199}
  let c0=NT[0];for(const n of NT){if(n.t>x+.02)break;c0=n}const g=SEG[c0.i]||SEG[8];return vOn>.4?min(g[1],g[0]+(x-c0.t)*33.3):x>c0.t+c0.len?min(g[1],lastF):g[2]}
-function stageStep(dt){dirF=1;if(fin)return finStep();const n0=T(),x=n0-LAT(),u=x-M.s0,dx=cl(x-lx,0,.12);lx=x;if(cu.kb)cu.l=cl(cu.l+cu.kb*dt*9,-.45,7.45);const hot=!!cu.b||cu.kb!==undefined;
+function stageStep(dt){dirF=1;if(fin)return finStep();const n0=T(),x=n0-LAT(),u=x-M.s0,dx=cl(x-lx,0,.12);lx=x;if(cu.kb)cu.l=cl(cu.l+cu.kb*dt*9,-.45,7.45);const hot=!!cu.b||cu.kb!==undefined,mg=hot&&NT.find(n=>!n.vb&&x+.03>=n.t&&x+.03<n.t+n.len);if(mg&&abs(mg.l-cu.l)<1.8){const k=(mg.l-cu.l)*(1-Math.exp(-dt*(3+ease)));cu.l+=k;if(cu.b)cu.b.l+=k}
  let ok=false,a=null;for(const n of NT){if(!n.v&&n.t<n0+.16)sing(n);if(n.j||x<n.t-.05)continue;if(x>n.t+n.len){if(!n.j)judge(n);if(S!=='stage')return;continue}a=a||n}
- for(const n of NT){if(!n.v||x<n.t-.12||x>n.t+n.len+.2)continue;const A=n.v.q;if(x>n.t+n.len-.015){A&&A.gain.setTargetAtTime(0,n0,.03);continue}const dv=cu.l-n.l,tol=n.vb?2.6:(n.hard?.66:.84)+ease*.2,k=hot&&abs(dv)<=tol,df=pit(cu.l)-n.m;if(A){A.gain.setTargetAtTime(k?1.15:hot?.5:0,n0,.014);n.v.s.playbackRate.setTargetAtTime(2**((k?df*(n.vb?.4:.3):cl(df,-6,6))/12),n0,.02)}
+ for(const n of NT){if(!n.v||x<n.t-.12||x>n.t+n.len+.2)continue;const A=n.v.q;if(x>n.t+n.len-.015){A&&A.gain.setTargetAtTime(0,n0,.03);continue}const dv=cu.l-n.l,tol=n.vb?2.6:(n.hard?.85:1)+ease*.2,k=hot&&abs(dv)<=tol,df=pit(cu.l)-n.m;if(A){A.gain.setTargetAtTime(k?1.15:hot?.5:0,n0,.014);n.v.s.playbackRate.setTargetAtTime(2**((k?df*(n.vb?.4:.3):cl(df,-6,6))/12),n0,.02)}
    if(n===a&&x>=n.t){if(k){ok=true;n.g+=dx;n.dv+=abs(n.vb?0:dv)*dx;const z=n.sg[n.sg.length-1];if(z&&x-z[1]<.13)z[1]=x;else n.sg.push([max(n.t,x-dx),x])}}}
  vOn+=((ok?1:0)-vOn)*(1-Math.exp(-dt*22));cu.h.push([x,cu.l,ok?2:hot?1:0]);while(cu.h.length&&x-cu.h[0][0]>.9)cu.h.shift();
  if(ok){FX.u.glow=max(FX.u.glow,.62+heat*.3);if(!CALM&&random()<.55){const b=LB(),X=b.j,Y=lyY(b,cu.l),mx=fx(f<1170?.58:.55),my=fy(f<1170?.56:.5),l=.42;P.push({x:mx+rnd(-8,8),y:my,vx:(X-mx)/l+rnd(-30,30),vy:(Y-my)/l,l,m:l,g:0,r:rnd(1.6,3.4),col:VL[floor(rnd(0,3))]});P.push({x:X,y:Y,vx:rnd(-240,-60),vy:rnd(-90,90),l:.4,m:.4,g:0,r:rnd(1.4,3),col:'#ffd83d'})}}
