@@ -3,14 +3,14 @@
 const $=q=>document.querySelector(q),{min,max,abs,floor,ceil,sin,cos,PI,random,hypot,round}=Math,TAU=PI*2;
 const cl=(v,a=0,b=1)=>v<a?a:v>b?b:v,lerp=(a,b,u)=>a+(b-a)*u,rnd=(a,b)=>a+random()*(b-a);
 const CALM=matchMedia('(prefers-reduced-motion:reduce)').matches,JA=(new URLSearchParams(location.search).get('lang')||navigator.language||'ja').startsWith('ja');
-const L=JA?{}:{'準備中':'Loading','スタート':'START','もう一回':'PLAY AGAIN','元の動画に いいね！':'LIKE THE VIDEO','YouTubeが ひらきます':'Opens YouTube','光を ためています…':'Charging the light…','ぴったり！':'PERFECT!','いいね！':'GOOD!','ミス！':'MISS!','停電！':'BLACKOUT!','ここから もう一回':'RETRY FROM HERE','工場の電気が 落ちてしまった…':'The factory lost its power…','はやい！':'TOO EARLY!','おそい！':'TOO LATE!','点':'','読みこめませんでした。もう一度':'Could not load. Retry',
+const L=JA?{}:{'準備中':'Loading','スタート':'START','もう一回':'PLAY AGAIN','チャンネル登録':'SUBSCRIBE','👍 いいね！':'👍 LIKE','元の動画へ':'The video','YouTubeが ひらきます':'Opens YouTube','光を ためています…':'Charging the light…','ぴったり！':'PERFECT!','いいね！':'GOOD!','ミス！':'MISS!','停電！':'BLACKOUT!','ここから もう一回':'RETRY FROM HERE','工場の電気が 落ちてしまった…':'The factory lost its power…','はやい！':'TOO EARLY!','おそい！':'TOO LATE!','点':'','読みこめませんでした。もう一度':'Could not load. Retry',
 '輪が 閉じたら 下へはじけ！':'Flick DOWN as each ring closes!','3枚 そろった！':'ALL 3 COINS IN!','光を おなじ色の なかまへ はじけ！':'Flick each light to its color!','つぎは はやいぞ！':'Faster this time!','もっと はやく！':'EVEN FASTER!','ちがう！':'WRONG WAY!','さいごは 上へ はじけ！':'Last one: flick UP!','ライブ スタート！':'SHOWTIME!',
 '青い光は タップ！':'BLUE: tap!','黄色い光は はじけ！':'YELLOW: flick!','紫の光は 長押し！':'PURPLE: hold!','3人 いっしょに！':'ALL TOGETHER!','ラストスパート！':'FINAL STRETCH!','タップ':'TAP','はじく':'FLICK','長押し':'HOLD','そのまま':'KEEP','のびた！':'LOVELY!','はじくと もっと鳴る！':'Flick it, louder!',
 '青の光が 消えた！':'BLUE went dark!','黄の光が 消えた！':'YELLOW went dark!','紫の光が 消えた！':'PURPLE went dark!','青が もどった！':'BLUE is back!','黄が もどった！':'YELLOW is back!','紫が もどった！':'PURPLE is back!','3人 全開！！':'FULL POWER!!',
 '連打！！':'TAP TAP TAP!!','押したまま ためて…':'HOLD to charge…','上へ はなて！！':'FLICK UP!!','まだ 終わらない！':'NOT OVER YET!','3・2・1で 上へ はじけ！':'Flick UP after 3, 2, 1!','3人が たすけてくれた！':'THE BAND SAVED YOU!',
 '最高のライブ！':'What a show!','いいライブ！':'Great show!','もう少し！':'Almost there!','ドラム':'DRUMS','ギター':'GUITAR','ボーカル':'VOCALS','歌':'VOCALS','青':'BLUE','黄':'YELLOW','紫':'PURPLE'};
 const t=s=>L[s]??s;
-if(!JA){$('#de h1').textContent=t('停電！');$('#de p').textContent=t('工場の電気が 落ちてしまった…');$('#rv').textContent=t('ここから もう一回');document.documentElement.lang='en';document.title='Coin Factory LIVE: 3-Coin Live | KEIKI LAB';$('#ti h1').textContent='COIN FACTORY LIVE';$('#yt span').textContent=t('元の動画に いいね！');$('#yt small').textContent=t('YouTubeが ひらきます');$('#ag').textContent=t('もう一回')}
+if(!JA){$('#de h1').textContent=t('停電！');$('#de p').textContent=t('工場の電気が 落ちてしまった…');$('#rv').textContent=t('ここから もう一回');document.documentElement.lang='en';document.title='Coin Factory LIVE: 3-Coin Live | KEIKI LAB';$('#ti h1').textContent='COIN FACTORY LIVE';$('#sb span').textContent=t('チャンネル登録');$('#sb small').textContent=t('YouTubeが ひらきます');$('#yt span').textContent=t('👍 いいね！');$('#yt small').textContent=t('元の動画へ');$('#ag').textContent=t('もう一回')}
 /* ---------- 映像：コマを必要な分だけ先に開く ---------- */
 const BL={},BM=new Map(),PD=new Set();let last=null,lastF=-1;
 /* コマは番号順に並んでいて、届いた分から使える。HI=ここまで届いた、というコマ番号 */

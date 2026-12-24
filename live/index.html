@@ -21,11 +21,12 @@ body{position:fixed;inset:0;color:#fff;font-family:"Hiragino Maru Gothic ProN","
 #de{justify-content:center;background:none}#de h1{color:#ff6a5a;text-shadow:0 0 26px #ff2a1a,0 3px 0 #5a0a0a}#ti{background:linear-gradient(#060a1400 52%,#060a14e6 82%)}#re{background:linear-gradient(#060a1400 30%,#060a14d9 74%)}
 @keyframes p{0%{transform:scale(0) rotate(-90deg)}70%{transform:scale(1.35)}100%{transform:none}}
 #sc{font-size:34px;font-weight:900}#say{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#yr{display:flex;gap:10px;justify-content:center;width:100%;max-width:370px}#yr .bt{flex:1 1 0;min-width:0;padding:0 8px;font-size:17px;white-space:nowrap}#yr #sb{flex-grow:1.45}#yr #yt{background:linear-gradient(#33406a,#1d2748);box-shadow:0 5px 0 #0b1022,0 10px 24px #0008}#yr #yt span::before{display:none}#re.on #yr #yt{animation:none}@media(max-width:340px){#yr .bt{font-size:15px}#yr small{font-size:11px}}
 </style></head><body>
 <canvas id="gl" aria-hidden="true"></canvas><canvas id="cv" aria-label="ゲーム画面"></canvas>
 <div id="top"><b id="pt">0</b><button id="mute" aria-label="音の切り替え">♪</button></div>
 <div class="ov on" id="ti"><h1>コイン工場ライブ</h1><p>3枚のコインを入れて、<br>3人でライブだ！<br>音を出すと、もっと楽しいよ。</p><button class="bt" id="go" disabled>準備中 0%</button></div>
-<div class="ov" id="re"><div id="st"><i>★</i><i>★</i><i>★</i></div><p id="rk" style="font-size:20px;font-weight:800"></p><div id="sc"></div><p id="dt"></p><button class="bt" id="ag">もう一回</button><a class="bt yt" id="yt" href="https://www.youtube.com/shorts/LlIU6pkbU_w" target="_blank" rel="noopener"><span>元の動画に いいね！</span><small>YouTubeが ひらきます</small></a></div>
+<div class="ov" id="re"><div id="st"><i>★</i><i>★</i><i>★</i></div><p id="rk" style="font-size:20px;font-weight:800"></p><div id="sc"></div><p id="dt"></p><button class="bt" id="ag">もう一回</button><div id="yr"><a class="bt yt" id="sb" href="https://www.youtube.com/channel/UCawqq0q0zQevoZMolFd_fZg?sub_confirmation=1" target="_blank" rel="noopener"><span>チャンネル登録</span><small>YouTubeが ひらきます</small></a><a class="bt yt" id="yt" href="https://www.youtube.com/shorts/LlIU6pkbU_w" target="_blank" rel="noopener"><span>👍 いいね！</span><small>元の動画へ</small></a></div></div>
 <div class="ov" id="de"><h1>停電！</h1><p>工場の電気が 落ちてしまった…</p><button class="bt" id="rv">ここから もう一回</button></div>
 <div id="say" role="status"></div>
-<script src="fx.js?v=1"></script><script src="../pick.js?v=3" data-me="live"></script><script src="game.js?v=1"></script></body></html>
+<script src="fx.js?v=2"></script><script src="../pick.js?v=3" data-me="live"></script><script src="game.js?v=2"></script></body></html>
